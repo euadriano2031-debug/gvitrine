@@ -56,7 +56,7 @@ Ele consolida as definições extraídas do banco ativo na ordem:
 10. Rotina de backup pg_cron.
 11. Consulta de validação.
 
-Os arquivos individuais permanecem disponíveis para auditoria e execução por etapas. **Não execute o instalador consolidado e depois os arquivos individuais**, pois o instalador já inclui as definições.
+Os arquivos individuais permanecem disponíveis para auditoria e execução por etapas. **Não execute o instalador consolidado e depois os arquivos individuais**, pois o instalador já inclui as definições. A pasta `+'`'+`12_MIGRACOES_APLICADAS`+'`'+` guarda as migrações originais aplicadas, para histórico/auditoria; não as reexecute por cima do instalador final.
 
 ## Dados e backup integral
 
@@ -68,7 +68,7 @@ O bucket privado `loja` também contém arquivos binários, que precisam ser cop
 
 ## Histórico de migrations
 
-O banco remoto registra 7 versões aplicadas. A tabela de histórico guarda versões e nomes, não o texto original dos arquivos SQL. As definições finais atualmente instaladas foram extraídas do catálogo PostgreSQL e estão no instalador consolidado. Não execute migrations antigas por cima desse snapshot.
+O banco remoto registra 7 versões aplicadas. O histórico remoto desta instância também conserva o conteúdo original no campo `+'`'+`statements`+'`'+`. Os 7 SQLs aplicados foram recuperados e publicados em `+'`'+`12_MIGRACOES_APLICADAS/`+'`'+`. As definições finais atualmente instaladas continuam no instalador consolidado. Não execute migrations antigas por cima desse snapshot.
 
 ## Aviso de data
 
