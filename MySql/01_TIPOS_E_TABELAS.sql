@@ -12,6 +12,16 @@
 -- Ordem: executar depois de habilitar as extensões necessárias.
 -- Cria os tipos e as 11 tabelas da aplicação no schema public.
 -- As constraints e índices estão no arquivo 02_CONSTRAINTS_E_INDICES.sql.
+-- PRE-REQUISITO: habilitar extensões antes de criar funções e tipos que dependem delas.
+-- Em projetos Supabase gerenciados, alguma extensão pode precisar ser ativada
+-- primeiro no painel Database > Extensions.
+CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog;
+CREATE EXTENSION IF NOT EXISTS pg_net WITH SCHEMA public;
+CREATE EXTENSION IF NOT EXISTS pg_stat_statements WITH SCHEMA extensions;
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
+CREATE EXTENSION IF NOT EXISTS supabase_vault WITH SCHEMA vault;
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA extensions;
+
 SET search_path TO public, extensions, pg_catalog;
 
 CREATE TYPE public.app_role AS ENUM ('admin', 'user');
