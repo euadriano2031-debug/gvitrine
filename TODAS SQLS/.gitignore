@@ -1,0 +1,9 @@
+# Dumps privados; nunca enviar para GitHub publico
+BACKUP_PRIVADO_*/
+*.dump
+*.backup
+*.sql.gz
+*.tar
+*.zip
+.env
+.env.*
