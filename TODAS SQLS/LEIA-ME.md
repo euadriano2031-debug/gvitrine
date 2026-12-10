@@ -1,82 +1,81 @@
 # GVITRINE — TODAS SQLS
 
-Esta pasta contém os SQLs do **estado estrutural atual** extraídos diretamente do catálogo PostgreSQL do projeto Supabase `jxyhzpvgihfkeduvomlu`.
+Esta pasta reúne os SQLs atuais do banco Supabase em execução, extraídos do catálogo PostgreSQL e do histórico remoto de migrações.
 
-- Banco: PostgreSQL 17.11
-- Captura do catálogo: 10/12/2026 (horário UTC do banco)
-- Projeto Supabase de origem: `jxyhzpvgihfkeduvomlu`
-- Repositório: público. Dumps com dados privados não são publicados aqui.
+- Projeto Supabase: jxyhzpvgihfkeduvomlu
+- PostgreSQL: 17.11
+- Captura ao vivo do catálogo: 10/12/2026 (UTC do banco)
+- O repositório é público; dumps com dados privados não são armazenados aqui.
 
-## SQLs extraídos do banco ativo
+## SQL estrutural atual
 
 | Arquivo | Conteúdo |
 |---|---|
-| `00_INVENTARIO_ATUAL.sql` | Inventário e contagem por tabela/loja |
-| `01_TIPOS_E_TABELAS.sql` | Enum, colunas, tipos, defaults, tabelas e ativação de RLS |
-| `02_CONSTRAINTS_E_INDICES.sql` | PK, FK, UNIQUE, CHECK e índices |
-| `03_FUNCOES_E_TRIGGERS.sql` | 29 funções e 12 triggers |
-| `04_POLITICAS_RLS.sql` | 34 políticas do schema public e 1 política de Storage |
-| `05_EXTENSOES_E_STORAGE.sql` | Extensões instaladas e bucket privado loja |
-| `06_BACKUPS_PGCRON.sql` | Rotina pg_cron loja-backups-7d-60d |
-| `07_GRANTS_E_PERMISSOES.sql` | Privilégios atuais de schemas, tabelas e funções |
-| `08_REALTIME_PUBLICATION.sql` | Publicação Realtime para public.configuracoes |
-| `09_DEFAULT_PRIVILEGES.sql` | Privilégios padrão do role postgres no schema public |
-| `10_VALIDACAO_SCHEMA.sql` | Contagem de objetos para validar a instalação |
-| `11_INSTALACAO_COMPLETA_SCHEMA_ATUAL.sql` | Instalador SQL consolidado, extraído do estado final do banco |
+| 00_INVENTARIO_ATUAL.sql | Inventário e conferência das quantidades |
+| 01_TIPOS_E_TABELAS.sql | Enum, colunas, defaults, tabelas e RLS |
+| 02_CONSTRAINTS_E_INDICES.sql | 39 constraints e índices |
+| 03_FUNCOES_E_TRIGGERS.sql | 29 funções e 12 triggers extraídos do banco vivo |
+| 04_POLITICAS_RLS.sql | 34 políticas públicas e 1 política de Storage |
+| 05_EXTENSOES_E_STORAGE.sql | Extensões instaladas e bucket privado loja |
+| 06_BACKUPS_PGCRON.sql | Rotina pg_cron loja-backups-7d-60d |
+| 07_GRANTS_E_PERMISSOES.sql | Privilégios dos schemas, tabelas e funções |
+| 08_REALTIME_PUBLICATION.sql | Realtime para public.configuracoes |
+| 09_DEFAULT_PRIVILEGES.sql | Privilégios padrão do role postgres no schema public |
+| 10_VALIDACAO_SCHEMA.sql | Conferência estrutural após instalação |
+| 11_INSTALACAO_COMPLETA_SCHEMA_ATUAL.sql | Instalador único consolidado do estado final atual |
 
-## Estado estrutural capturado
+## Migrações SQL realmente aplicadas
+
+A pasta 12_MIGRACOES_APLICADAS contém os 7 textos SQL originais recuperados do campo statements da tabela supabase_migrations.schema_migrations do projeto remoto. São os scripts que o Supabase registra como aplicados:
+
+1. 20261012073507 — tenant_admin_isolation
+2. 20261012074129 — tenant_reference_integrity
+3. 20261012074232 — isolate_public_storefront_reads
+4. 20261012080602 — restore_neutral_admin_active_tab_color
+5. 20261012085125 — crm_kanban_leads
+6. 20261012085201 — crm_manual_lead_insert
+7. 20261012092658 — crm_commercial_values
+
+## Estado observado no banco
 
 - 11 tabelas no schema public, todas com RLS habilitado.
 - 1 tipo ENUM público.
 - 39 constraints.
-- 31 índices no catálogo (inclui índices gerados por PK/UNIQUE; o arquivo de índices cria os índices não vinculados a constraints).
+- 31 índices no catálogo (incluindo índices criados por PK/UNIQUE).
 - 29 funções.
-- 12 triggers.
+- 12 triggers ativos.
 - 34 políticas em public e 1 política em storage.
-- 1 bucket privado `loja`.
-- Realtime ativo para `public.configuracoes`.
-- 1 tarefa pg_cron `loja-backups-7d-60d`.
+- 1 bucket privado chamado loja.
+- Realtime habilitado para public.configuracoes.
+- 1 rotina pg_cron chamada loja-backups-7d-60d.
 
-## Instalação do esquema atual em um projeto novo
+## Como instalar o estado estrutural atual
 
-Use um projeto Supabase novo e vazio. O projeto Supabase já provisiona schemas gerenciados como `auth` e `storage`; não tente recriá-los manualmente.
+Para reproduzir o estado final do banco num Supabase novo e vazio, use o arquivo 11_INSTALACAO_COMPLETA_SCHEMA_ATUAL.sql. Ele reúne extensões, enum, tabelas, constraints, índices, funções, triggers, RLS, Storage, grants, Realtime, privilégios padrão, cron e conferência final.
 
-**Arquivo recomendado:** `11_INSTALACAO_COMPLETA_SCHEMA_ATUAL.sql`.
+Não execute o instalador consolidado e depois todos os arquivos individuais, pois ele já contém as definições desses arquivos. Os arquivos individuais existem para consulta/auditoria e execução por etapas.
 
-Ele consolida as definições extraídas do banco ativo na ordem:
-1. Extensões e tipo ENUM.
-2. Tabelas e RLS.
-3. Constraints e índices.
-4. Funções e triggers.
-5. Políticas RLS.
-6. Extensões e bucket privado.
-7. Grants e privilégios.
-8. Realtime.
-9. Privilégios padrão.
-10. Rotina de backup pg_cron.
-11. Consulta de validação.
+Os arquivos em 12_MIGRACOES_APLICADAS são histórico original. Não os execute depois do instalador final, pois isso tentaria reaplicar alterações já refletidas no estado atual. O banco remoto registra as 7 versões aplicadas; os textos SQL foram recuperados e arquivados nesta pasta.
 
-Os arquivos individuais permanecem disponíveis para auditoria e execução por etapas. **Não execute o instalador consolidado e depois os arquivos individuais**, pois o instalador já inclui as definições. A pasta `+'`'+`12_MIGRACOES_APLICADAS`+'`'+` guarda as migrações originais aplicadas, para histórico/auditoria; não as reexecute por cima do instalador final.
+## O que não é SQL estrutural
 
-## Dados e backup integral
+A estrutura do banco não contém as linhas reais de clientes, usuários Auth, leads, atividades CRM nem payloads de backup. A exportação integral de dados é feita separadamente pelo script 08_GERAR_BACKUP_INTEGRAL.ps1, que grava os dumps em uma pasta local privada. Os arquivos de Auth podem incluir hashes de senha, sessões e refresh tokens; por isso não são enviados ao repositório público.
 
-Este snapshot é de estrutura SQL, não contém linhas reais de clientes, usuários Auth, leads, atividades CRM ou payloads de backup.
+O bucket privado loja contém objetos binários, que precisam ser baixados separadamente. O SQL cria o bucket e sua política, mas não carrega os binários.
 
-O script `08_GERAR_BACKUP_INTEGRAL.ps1` gera os dados reais em uma pasta `BACKUP_PRIVADO_*` no computador local. Esses dados podem incluir dados pessoais, hashes de senha, sessões e refresh tokens; mantenha-os fora do GitHub público.
+## Aviso sobre a data
 
-O bucket privado `loja` também contém arquivos binários, que precisam ser copiados separadamente.
+A captura ao vivo do banco ocorreu em 10/12/2026. Portanto, estes arquivos representam o estado visto nessa data, não um snapshot histórico exato de 09/12/2026. Para reconstruir exatamente 09/12, é necessário um backup/PITR daquela data.
 
-## Histórico de migrations
+## Observações importantes
 
-O banco remoto registra 7 versões aplicadas. O histórico remoto desta instância também conserva o conteúdo original no campo `+'`'+`statements`+'`'+`. Os 7 SQLs aplicados foram recuperados e publicados em `+'`'+`12_MIGRACOES_APLICADAS/`+'`'+`. As definições finais atualmente instaladas continuam no instalador consolidado. Não execute migrations antigas por cima desse snapshot.
+- O instalador destina-se a um projeto Supabase novo e vazio, nunca ao banco de produção.
+- O Supabase já provisiona schemas gerenciados como auth e storage; não tente recriá-los manualmente.
+- Algumas extensões gerenciadas precisam ser habilitadas em Dashboard → Database → Extensions antes de executar o instalador.
+- A estrutura SQL foi extraída e conferida contra o catálogo atual, mas não foi executada num projeto de destino nesta sessão. Valide com 10_VALIDACAO_SCHEMA.sql e faça testes funcionais da aplicação antes de colocar o novo projeto em produção.
+- O backup integral de dados, usuários e arquivos é separado e permanece local/privado.
 
-## Aviso de data
+## Documentação
 
-A leitura do banco vivo ocorreu em 10/12/2026. O resultado não pode ser rotulado como snapshot histórico exato de 09/12/2026. Para obter exatamente o estado do dia 09, é necessário um backup/PITR daquela data.
-
-## Importante
-
-- O instalador é para **Supabase novo e vazio**, não para o banco de produção.
-- Algumas extensões gerenciadas precisam ser habilitadas no Dashboard antes da execução.
-- O SQL reproduz o estado de schema capturado, mas não substitui o backup de dados, Auth, Storage e configurações do projeto.
-- A execução em outro projeto deve ser validada pelo `10_VALIDACAO_SCHEMA.sql` e por testes funcionais da aplicação.
+- https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore
+- https://supabase.com/docs/reference/cli/supabase-config
